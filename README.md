@@ -2,7 +2,7 @@
 
 A drag-and-drop sales pipeline for freelancers and small agencies, with **one-click AI follow-up emails** for every lead. PHP 8 JSON API + vanilla JavaScript front end, no framework or build step.
 
-![Pipeline](screenshots/01-pipeline.png)
+<p align="center"><img src="assets/cover.svg" alt="LeadFlow" width="100%"></p>
 
 ## Features
 
@@ -13,10 +13,6 @@ A drag-and-drop sales pipeline for freelancers and small agencies, with **one-cl
   - Falls back to smart templates when no API key is set, so the demo always works
 - **Activity log**: every stage change is recorded automatically
 - **Clean REST API** with validation and proper HTTP status codes
-
-| AI follow-up | Add lead |
-|---|---|
-| ![AI](screenshots/02-ai-followup.png) | ![Add](screenshots/03-add-lead.png) |
 
 ## Run it
 
