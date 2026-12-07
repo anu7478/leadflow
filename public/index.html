@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadFlow · Freelance CRM</title>
+<style>
+:root { --bg:#f5f6fb; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e6e8f0; --brand:#6d28d9; --brand-soft:#ede9fe; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:Inter,"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+header { background:#fff; border-bottom:1px solid var(--line); padding:14px 28px; display:flex; align-items:center; justify-content:space-between; }
+.brand { display:flex; gap:10px; align-items:center; font-weight:700; font-size:17px; }
+.logo { width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#7c3aed,#db2777); color:#fff; display:grid; place-items:center; }
+.btn { background:var(--brand); color:#fff; border:0; border-radius:10px; padding:9px 15px; font:600 14px inherit; font-family:inherit; cursor:pointer; }
+.btn.ghost { background:var(--brand-soft); color:var(--brand); }
+main { padding:24px 28px; }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+.kpi span { color:var(--muted); font-size:12px; } .kpi strong { display:block; font-size:22px; margin-top:4px; }
+.board { display:grid; grid-template-columns:repeat(5,minmax(220px,1fr)); gap:14px; overflow-x:auto; }
+.col { background:#eceef6; border-radius:14px; padding:12px; min-height:420px; transition:.15s; }
+.col.over { background:var(--brand-soft); outline:2px dashed var(--brand); }
+.col h3 { margin:2px 4px 12px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:#374151; display:flex; justify-content:space-between; }
+.col h3 small { color:var(--muted); font-weight:500; text-transform:none; letter-spacing:0; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:99px; margin-right:6px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; cursor:grab; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+.card:hover { border-color:#c4b5fd; }
+.card .n { font-weight:600; } .card .c { color:var(--muted); font-size:12px; }
+.card .need { margin:8px 0; font-size:13px; color:#374151; }
+.card .f { display:flex; justify-content:space-between; align-items:center; }
+.tag { font-size:11px; padding:2px 8px; border-radius:99px; background:#f3f4f6; color:#4b5563; font-weight:600; }
+.val { font-weight:700; }
+dialog { border:0; border-radius:16px; padding:0; width:min(560px,92vw); box-shadow:0 20px 60px rgba(0,0,0,.25); }
+dialog::backdrop { background:rgba(17,24,39,.45); }
+.dlg { padding:22px; } .dlg h2 { margin:0 0 4px; font-size:18px; }
+label { display:block; font-size:12px; color:var(--muted); margin:10px 0 0; font-weight:500; }
+input, select, textarea { width:100%; margin-top:5px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; font:inherit; color:var(--ink); }
+textarea { min-height:160px; resize:vertical; line-height:1.5; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+.muted { color:var(--muted); } .err { color:#b91c1c; font-size:13px; min-height:18px; margin-top:8px; }
+.badge { font-size:11px; padding:2px 8px; border-radius:99px; background:#dcfce7; color:#166534; font-weight:600; }
+.notes { list-style:none; padding:0; margin:10px 0 0; max-height:120px; overflow:auto; font-size:13px; }
+.notes li { padding:6px 0; border-bottom:1px solid var(--line); }
+@media (max-width:900px){ .kpis{grid-template-columns:1fr 1fr;} main{padding:16px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">L</span> LeadFlow <span class="muted" style="font-weight:500;font-size:13px">Freelance CRM</span></div>
+  <button class="btn" id="addBtn">+ Add lead</button>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="board" id="board"></section>
+</main>
+
+<dialog id="addDlg">
+  <form class="dlg" id="addForm" method="dialog">
+    <h2>New lead</h2>
+    <div class="row">
+      <label>Name <input name="name" required></label>
+      <label>Company <input name="company"></label>
+    </div>
+    <div class="row">
+      <label>Email <input name="email" type="email"></label>
+      <label>Source
+        <select name="source"><option>website</option><option>linkedin</option><option>upwork</option><option>referral</option><option>instagram</option></select>
+      </label>
+    </div>
+    <label>What do they need? <input name="need" placeholder="e.g. Admin dashboard for a clinic"></label>
+    <label>Estimated value (₹) <input name="value" type="number" min="0" step="500"></label>
+    <div class="err" id="addErr"></div>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" value="save">Save lead</button></div>
+  </form>
+</dialog>
+
+<dialog id="leadDlg">
+  <div class="dlg">
+    <h2 id="ldName"></h2>
+    <div class="muted" id="ldMeta"></div>
+    <p id="ldNeed"></p>
+    <div class="row">
+      <label>Tone <select id="tone"><option value="friendly">Friendly</option><option value="formal">Formal</option></select></label>
+      <label>&nbsp;<button class="btn" id="draftBtn" style="width:100%">✨ Draft follow-up</button></label>
+    </div>
+    <label>Email draft <span id="srcBadge"></span><textarea id="draft" placeholder="Click “Draft follow-up” to generate an email for this lead."></textarea></label>
+    <label>Activity</label>
+    <ul class="notes" id="notes"></ul>
+    <div class="actions">
+      <button class="btn ghost" id="copyBtn">Copy draft</button>
+      <button class="btn ghost" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const API = 'api.php';
+const COLORS = { new:'#6366f1', contacted:'#0ea5e9', proposal:'#f59e0b', won:'#16a34a', lost:'#9ca3af' };
+const inr = v => '₹' + Math.round(v).toLocaleString('en-IN');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = { leads: [], stages: [] }, current = null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(`${API}?${path}`, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function load() {
+  const d = await api('r=leads');
+  state = d;
+  const s = d.stats;
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><span>Open pipeline</span><strong>${inr(s.pipeline)}</strong></div>
+    <div class="kpi"><span>Won revenue</span><strong>${inr(s.won)}</strong></div>
+    <div class="kpi"><span>Win rate</span><strong>${s.winRate}%</strong></div>
+    <div class="kpi"><span>Total leads</span><strong>${s.count}</strong></div>`;
+  document.getElementById('board').innerHTML = d.stages.map(st => {
+    const items = d.leads.filter(l => l.stage === st);
+    const total = items.reduce((a, l) => a + +l.value, 0);
+    return `<div class="col" data-stage="${st}">
+      <h3><span><span class="dot" style="background:${COLORS[st]}"></span>${st}</span><small>${items.length} · ${inr(total)}</small></h3>
+      ${items.map(l => `<div class="card" draggable="true" data-id="${l.id}">
+        <div class="n">${esc(l.name)}</div><div class="c">${esc(l.company)}</div>
+        <div class="need">${esc(l.need)}</div>
+        <div class="f"><span class="tag">${esc(l.source)}</span><span class="val">${inr(l.value)}</span></div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+  bindBoard();
+}
+
+function bindBoard() {
+  document.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', c.dataset.id));
+    c.addEventListener('click', () => openLead(+c.dataset.id));
+  });
+  document.querySelectorAll('.col').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('over'));
+    col.addEventListener('drop', async e => {
+      e.preventDefault(); col.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain');
+      await api(`r=leads&id=${id}`, { method: 'PATCH', body: JSON.stringify({ stage: col.dataset.stage }) });
+      load();
+    });
+  });
+}
+
+async function openLead(id) {
+  current = state.leads.find(l => +l.id === id);
+  document.getElementById('ldName').textContent = current.name;
+  document.getElementById('ldMeta').textContent = `${current.company || ''} · ${current.email || 'no email'} · ${current.stage}`;
+  document.getElementById('ldNeed').textContent = current.need;
+  document.getElementById('draft').value = '';
+  document.getElementById('srcBadge').innerHTML = '';
+  const notes = await api(`r=notes&id=${id}`);
+  document.getElementById('notes').innerHTML = notes.length
+    ? notes.map(n => `<li>${esc(n.body)} <span class="muted">· ${new Date(n.created_at.replace(' ', 'T')).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'})}</span></li>`).join('')
+    : '<li class="muted">No activity yet</li>';
+  document.getElementById('leadDlg').showModal();
+}
+
+document.getElementById('draftBtn').onclick = async () => {
+  const btn = document.getElementById('draftBtn');
+  btn.disabled = true; btn.textContent = 'Writing…';
+  try {
+    const d = await api(`r=draft&id=${current.id}`, { method: 'POST', body: JSON.stringify({ tone: document.getElementById('tone').value }) });
+    document.getElementById('draft').value = d.text;
+    document.getElementById('srcBadge').innerHTML = `<span class="badge">${d.source === 'ai' ? 'AI generated' : 'Smart template'}</span>`;
+  } finally { btn.disabled = false; btn.textContent = '✨ Draft follow-up'; }
+};
+document.getElementById('copyBtn').onclick = () => navigator.clipboard?.writeText(document.getElementById('draft').value);
+document.getElementById('addBtn').onclick = () => { document.getElementById('addForm').reset(); document.getElementById('addErr').textContent = ''; document.getElementById('addDlg').showModal(); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.getElementById('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    await api('r=leads', { method: 'POST', body: JSON.stringify(data) });
+    document.getElementById('addDlg').close(); load();
+  } catch (err) { document.getElementById('addErr').textContent = err.message; }
+});
+load();
+</script>
+</body>
+</html>
